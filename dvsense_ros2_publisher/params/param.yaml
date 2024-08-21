@@ -1,0 +1,6 @@
+dvsense_ros2_publisher_node:
+  ros__parameters:
+    raw_file: "/media/dsalgo/软件/work/powerline_tracking/database/metavision.raw"
+    timespan: 10000
+    identifier: "dvsense"
+    use_shared_memory: true
