@@ -17,8 +17,7 @@ def generate_launch_description():
         executable='dvsense_ros2_publisher_node',
         name='dvsense_ros2_publisher_node',
         output='screen',
-        parameters=[params],
-        arguments=['--ros-args', '--log-level', 'DEBUG']
+        parameters=[params]
     )
 
 

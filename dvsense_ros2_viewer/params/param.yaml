@@ -1,0 +1,8 @@
+dvsense_ros2_viewer_node:
+  ros__parameters:
+    identifier: "dvsense"
+    show_histogram: false
+    show_time_surface: true
+    show_event_frame: true
+    show_event_memory: false
+    subsample_rate: 1

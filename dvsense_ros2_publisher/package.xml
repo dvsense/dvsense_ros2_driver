@@ -11,6 +11,7 @@
 
   <depend>rclcpp</depend>
   <depend>event_msgs</depend>
+  <depend>camera_interfaces</depend>
   <depend>MetavisionSDK</depend>
   <depend>sensor_msgs</depend>
   <depend>OpenCV</depend>

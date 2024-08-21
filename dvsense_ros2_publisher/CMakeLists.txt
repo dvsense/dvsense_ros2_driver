@@ -5,24 +5,53 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# Set the default build type to Debug
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  set(CMAKE_BUILD_TYPE Debug)
+  set(CMAKE_BUILD_TYPE Release)
 endif()
+
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
+
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -Og")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Og")
+
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -ffast-math")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -ffast-math")
+
+set(BUILD_WITH_MARCH_NATIVE OFF CACHE BOOL "Enable architecture-aware optimization (-march=native)")
+
+if(BUILD_WITH_MARCH_NATIVE)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mtune=native -march=native")
+    set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -mtune=native -march=native")
+    message(STATUS "Architecture-aware optimization (-march=native): ENABLED")
+else()
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mtune=native")
+    set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -mtune=native")
+    message(STATUS "Architecture-aware optimization (-march=native): DISABLED")
+endif()
+
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(event_msgs REQUIRED)
+find_package(camera_interfaces REQUIRED)
 find_package(sensor_msgs REQUIRED)
-find_package(OpenCV REQUIRED)
-find_package(MetavisionSDK COMPONENTS driver base REQUIRED)
-# These two packages need to be explicitly named here or ld errors will be triggered
-find_package(CURL REQUIRED)
-find_package(TIFF REQUIRED)
-find_package(Boost 1.74.0 REQUIRED)
+find_package(DvsenseDriver COMPONENTS Base Driver REQUIRED)
 
-add_executable(dvsense_ros2_publisher_node src/dvsense_ros2_publisher_node.cpp)
+set(SRC_FILES 
+    src/DvsenseRos2Publisher.cpp
+    src/EventMemory.cpp
+    src/HistogramMemory.cpp
+    src/TimeSurfaceMemory.cpp
+    src/Event2Image.cpp
+)
+
+add_executable(dvsense_ros2_publisher_node ${SRC_FILES})
+target_link_libraries(dvsense_ros2_publisher_node 
+  DvsenseDriver::Driver
+  rt
+)
 target_include_directories(dvsense_ros2_publisher_node PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -31,10 +60,7 @@ ament_target_dependencies(
   dvsense_ros2_publisher_node
   rclcpp
   event_msgs
-  MetavisionSDK
-  CURL
-  TIFF
-  Boost
+  camera_interfaces
   sensor_msgs
 )
 
